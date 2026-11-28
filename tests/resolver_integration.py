@@ -72,10 +72,19 @@ def main():
             depends = {'minecraft': '1.21.11', 'java': '>=21'}
             edges = []
             if slug == 'travelersbackpack':
-                depends.update(fabricloader='>=0.19.2', shared_lib='>=2.0')
+                depends.update(fabricloader='>=0.19.2', shared_lib='>=2.0', cardinal_components_api='*')
+            if slug == 'sort-it-out' and shared:
+                # In multiplayer this dependency is required on both sides.
+                # Client-only test gets it via its own API edge below.
+                depends['architectury_api']='*'
+                edges.append(dict(dependency_type='required', project_id='architectury-api', version_id=None))
+            if slug == 'travelersbackpack':
                 edges.append(dict(dependency_type='required', project_id='shared-lib', version_id=None))
             ver = version(slug, '1.0', side='*' if shared else 'client', depends=depends, edges=edges)
             put(API + '/project/' + slug + QUERY, ver if slug == 'fabric-api' else [ver])  # RC4 legacy singleton cache
+        for extra in ('architectury-api','cardinal-components-api'):
+            project(extra, 3)
+            put(API + '/project/' + extra + QUERY, [version(extra, '1.0')])
         project('shared-lib', 3)
         lib1 = version('shared-lib', '1.0')
         lib2 = version('shared-lib', '2.0', 'beta')
@@ -86,10 +95,10 @@ def main():
         check('Repaired legacy singleton cache:' in result and isinstance(json.loads((cache / 'metadata' / (digest((API + '/project/fabric-api' + QUERY).encode(), 'sha256') + '.json')).read_text()), list), 'RC6 Expected JSON array regression: legacy Fabric API singleton repaired and stored as array')
         with zipfile.ZipFile(full) as z:
             idx = json.loads(z.read('modrinth.index.json'))
-        check(len(idx['files']) == 19, 'all 18 roots plus one mandatory library in index')
+        check(len(idx['files']) == 21, 'all 18 roots plus three mandatory libraries in index')
         check(idx['dependencies']['fabric-loader'] == '0.19.2', 'select compatible Fabric Loader after JAR validation')
         check(any(f['path'] == 'mods/shared-lib-2.0.jar' for f in idx['files']), 'backtracking finds actual beta library required by JAR')
-        check(sum(f['env']['server'] == 'required' for f in idx['files']) == len(SHARED) + 1, 'server flags exactly match required sides')
+        check(sum(f['env']['server'] == 'required' for f in idx['files']) == len(SHARED) + 3, 'server flags exactly match required sides')
         check('Pack metadata validation PASS: both sides' in run('validate-pack', full, cache), 'packaged CLI independently validates both sides')
         # Real Millida path and user-configured game-root on another path (no network).
         roaming = temp / 'roaming'; millida = roaming / 'net.millida.launcher'; millida.mkdir(parents=True)
@@ -118,7 +127,7 @@ def main():
         run('build', client_out, cache, 'client')
         with zipfile.ZipFile(client_out / 'H1R0-Community-Client.mrpack') as z:
             client = json.loads(z.read('modrinth.index.json'))
-        check(len(client['files']) == 13 and all(f['env']['server'] == 'unsupported' for f in client['files']), 'standalone client profile does not install server mods')
+        check(len(client['files']) == 14 and all(f['env']['server'] == 'unsupported' for f in client['files']), 'standalone client profile does not install server mods')
         # A failed subsequent build must not overwrite previously validated profile.
         previous = full.read_bytes(); report = (out / (full.name + '.resolved.json')).read_bytes()
         project('shared-lib', 1)

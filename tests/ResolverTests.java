@@ -123,7 +123,7 @@ public class ResolverTests {
   boolean unsafe=false;try{new PackResolver.FileInfo("../a.jar",fi.url(),sha1,sha512,parent.length);}catch(IllegalArgumentException ex){unsafe=true;}check(unsafe,"reject path traversal in filename");
   unsafe=false;try{new PackResolver.FileInfo("CON.jar",fi.url(),sha1,sha512,parent.length);}catch(IllegalArgumentException ex){unsafe=true;}check(unsafe,"reject Windows device filename");
   unsafe=false;try{new PackResolver.FileInfo("safe.jar","https://unknown.example/a.jar",sha1,sha512,parent.length);}catch(IllegalArgumentException ex){unsafe=true;}check(unsafe,"reject untrusted download source");
-  check(PackResolver.roots(false).size()==18&&PackResolver.roots(true).size()==13,"18 multiplayer and 13 client roots retained");
+  check(PackResolver.roots(false).size()==20&&PackResolver.roots(true).size()==13,"18 multiplayer mods plus 2 explicit shared libraries and 13 client roots");
  }
  public static void main(String[] args)throws Exception{Path tmp=Files.createTempDirectory("h1r0-tests-");try{mainTests(tmp);System.out.println("PASS: "+n+" executable Java regression tests");}finally{try(var files=Files.walk(tmp)){for(Path p:files.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(p);}}}
 }

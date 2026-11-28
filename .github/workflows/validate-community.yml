@@ -4,6 +4,9 @@ on:
     branches: ['rc8-validation']
     paths:
       - '.github/workflows/validate-community.yml'
+      - 'resolver/**'
+      - 'scripts/**'
+      - 'tests/**'
   workflow_dispatch:
 concurrency:
   group: h1r0-community-diagnostics-${{ github.ref }}

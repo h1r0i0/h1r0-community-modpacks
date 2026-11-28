@@ -1,0 +1,71 @@
+name: Publish validated Community profile
+on:
+  workflow_run:
+    workflows: ['Validate H1R0 Community candidate']
+    types: [completed]
+    branches: ['rc8-validation']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.id == 46166842782 && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha == 'a4ce5415a2b6f1aa6053392ab2b35b80fb1d9eb3')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Confirm exact trusted validation run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/h1r0i0/h1r0-community-modpacks/actions/runs/46166842782 > "$RUNNER_TEMP/validated-run.json"
+          python3 -c 'import json,sys; j=json.load(open(sys.argv[1])); assert j["conclusion"]=="success" and j["head_sha"]=="a4ce5415a2b6f1aa6053392ab2b35b80fb1d9eb3" and j["head_branch"]=="rc8-validation" and j["head_repository"]["full_name"]=="h1r0i0/h1r0-community-modpacks"' "$RUNNER_TEMP/validated-run.json"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: community-profile-candidate
+          run-id: 46166842782
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate-profile
+      - name: Verify and stage data only
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,re,shutil,os,zipfile
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'candidate-profile'
+          allowed={'H1R0-Community-Full.mrpack','profile.sha256','resolved.json','files-required.json'}
+          for f in root.rglob('*'):
+              rel=f.relative_to(root).as_posix()
+              assert not f.is_symlink(), rel
+              if f.is_dir():
+                  assert rel=='metadata', rel
+              else:
+                  assert rel in allowed or re.fullmatch(r'metadata/[a-f0-9]{64}\.json',rel), rel
+          profile=root/'H1R0-Community-Full.mrpack'
+          expected=(root/'profile.sha256').read_text().strip()
+          assert re.fullmatch(r'[a-f0-9]{64}',expected) and hashlib.sha256(profile.read_bytes()).hexdigest()==expected
+          with zipfile.ZipFile(profile) as z:
+              assert z.testzip() is None and z.namelist()==['modrinth.index.json']
+              idx=json.loads(z.read('modrinth.index.json'))
+          assert idx['dependencies']['minecraft']=='1.21.11' and idx['game']=='minecraft'
+          assert len(idx['files'])>=18 and any(f['env']['server']=='required' for f in idx['files'])
+          for f in idx['files']:
+              assert re.fullmatch(r'mods/[^/\\]+\.jar',f['path'])
+              assert re.fullmatch(r'[a-fA-F0-9]{40}',f['hashes']['sha1']) and re.fullmatch(r'[a-fA-F0-9]{128}',f['hashes']['sha512'])
+              assert all(u.startswith('https://cdn.modrinth.com/data/') for u in f['downloads'])
+          dest=pathlib.Path('community/1.21.11')
+          assert not dest.exists(), 'Existing publication preserved'
+          dest.parent.mkdir(exist_ok=True)
+          shutil.copytree(root,dest)
+          print('Publishing verified data-only profile:',len(idx['files']),'JAR references; SHA256',expected)
+          PY
+      - name: Publish immutable profile commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- community/1.21.11
+          git commit -m "Publish validated H1R0 Community 1.21.11 profile"
+          git push origin HEAD:main

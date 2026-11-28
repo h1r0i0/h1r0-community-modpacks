@@ -1,0 +1,135 @@
+Note: resolver/PackResolver.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS: compound version range
+PASS: reject too-old loader
+PASS: wildcard version
+PASS: repeated Fabric wildcards
+PASS: Fabric empty prerelease range boundary
+PASS: empty prerelease before numeric prerelease
+PASS: documented environment array
+PASS: OR predicate list
+PASS: prerelease not newer than release
+PASS: semantic build metadata ignored
+PASS: caret major boundary
+PASS: tilde minor boundary
+PASS: reject empty predicate
+PASS: opaque exact version
+PASS: unknown range fails closed
+PASS: numeric prerelease comparison
+PASS: JSON roundtrip Unicode
+PASS: JAR rejects inadequate loader
+PASS: JAR accepts matching loader
+Trying a / 1.0
+PASS: automatically select first compatible verified loader
+Trying b / 1.0
+Trying lib / 1.0
+Trying a / 2.0
+Backtrack: Selected version violates pin: lib
+Trying a / 1.0
+PASS: backtrack conflicting exact pins
+Trying b / 1.0
+Trying a / 2.0
+Backtrack: Declared incompatible: a / b
+Trying a / 1.0
+PASS: backtrack Modrinth incompatible edge
+Trying a / 1.0
+Trying lib / 1.0
+Backtrack: client: aa requires lib ">=2", found 1
+Trying lib / 2.0
+PASS: backtrack to beta dependency on internal version mismatch
+Trying a / 1.0
+Backtrack: Required side unavailable: lib (need 3, allows 1)
+PASS: reject side mismatch instead of trimming server
+Trying a / 1.0
+Trying lib / 1.0
+PASS: client-only dependency retained on client
+Trying a / 1.0
+Trying lib / 1.0
+Backtrack: Required side unavailable in JAR: lib
+PASS: actual JAR environment overrides incorrect API side
+Trying a / 1.0
+Trying b / 1.0
+Trying lib / 1.0
+Trying deep / 1.0
+PASS: propagate late side expansion transitively
+Backtrack: No compatible release/beta: a
+PASS: root beta not auto-selected
+Trying a / 1.0
+Backtrack: client: aa requires unknownlib "*", found missing
+PASS: internal missing dependency is never ignored
+PASS: duplicate top-level ID rejected
+PASS: hard breaks metadata rejected
+PASS: provided mod aliases satisfy dependency
+PASS: read nested fabric.mod.json from real ZIP JAR
+PASS: nested library satisfies both side dependency
+PASS: detect missing declared embedded JAR
+PASS: inspect dependencies inside nested JAR
+Trying a / 1
+PASS: choose compatible nested library version
+Repaired legacy singleton cache: https://api.modrinth.com/v2/project/P7dR8mSH/version?loaders=x
+Cache: https://api.modrinth.com/v2/project/P7dR8mSH/version?loaders=x
+PASS: legacy singleton version cache repaired offline
+PASS: legacy repair persisted as JSON list
+Invalid metadata cache; refreshing: https://api.modrinth.com/v2/project/P7dR8mSH/version?loaders=x (Expected version list for P7dR8mSH)
+Source unavailable: Expected version list for P7dR8mSH
+PASS: invalid cached and primary response replaced by valid mirror list
+PASS: only validated response persisted
+Source unavailable: offline fixture
+Source unavailable: offline fixture
+WARNING: offline metadata cache: https://api.modrinth.com/v2/project/P7dR8mSH/version?loaders=x
+PASS: validated stale cache works offline
+Invalid metadata cache; refreshing: https://api.modrinth.com/v2/project/P7dR8mSH/version?loaders=x (Expected version list for P7dR8mSH)
+Source unavailable: offline fixture
+Source unavailable: offline fixture
+PASS: invalid stale cache never silently used
+PASS: wrong-project metadata rejected
+Validated profile: /tmp/h1r0-tests-13731598508157537012/fixture.mrpack (1 JARs, Fabric 0.18.4)
+Pack metadata validation PASS: both sides / Fabric 0.18.4
+PASS: generated mrpack validates both sides offline from hashed cache
+PASS: reject cache file with wrong size
+PASS: reject cache file with wrong hash
+Source unavailable: upstream blocked
+Source unavailable: upstream blocked
+GitHub metadata fallback: https://api.modrinth.com/v2/project/P7dR8mSH/version?loaders=x
+PASS: GitHub metadata fallback when both normal sources fail
+PASS: GitHub only after both normal sources
+JAR source unavailable: upstream blocked
+JAR source unavailable: upstream blocked
+PASS: GitHub JAR fallback verifies exact size and both hashes
+PASS: GitHub JAR content-addressed URL
+Pack metadata validation PASS: both sides / Fabric 0.18.4
+Verified exact GitHub profile fallback: /tmp/h1r0-tests-13731598508157537012/fallback/full.mrpack
+PASS: exact GitHub pack validated and published
+JAR source unavailable: offline
+JAR source unavailable: offline
+JAR source unavailable: Hash/size mismatch: parent.jar
+PASS: wrong GitHub JAR rejected and never cached
+PASS: reject wrong GitHub profile checksum
+PASS: failed GitHub profile preserves previous file
+PASS: mirror permits only pinned expected file paths
+PASS: mutable GitHub branch rejected
+PASS: reject path traversal in filename
+PASS: reject Windows device filename
+PASS: reject untrusted download source
+PASS: 18 multiplayer and 13 client roots retained
+PASS: 61 executable Java regression tests
+PASS: packaged CLI builds multiplayer profile from offline cache
+PASS: RC6 Expected JSON array regression: legacy Fabric API singleton repaired and stored as array
+PASS: all 18 roots plus one mandatory library in index
+PASS: select compatible Fabric Loader after JAR validation
+PASS: backtracking finds actual beta library required by JAR
+PASS: server flags exactly match required sides
+PASS: packaged CLI independently validates both sides
+PASS: recover verified JAR from relocated Millida game-root.txt
+PASS: recover verified JAR from manager-provided launcher roots
+PASS: export exact profile and SHA256
+PASS: export separates third-party JARs from publication tree
+PASS: exported review JARs match profile hashes
+PASS: mirror includes metadata and per-file publication manifest
+PASS: export refuses overwrite of existing folder
+PASS: standalone client profile does not install server mods
+PASS: required side conflict is a fatal error, not silently skipped
+PASS: failed build preserves previous pack and version report
+PASS: packaged CLI validates staged server directory
+PASS: missing installed dependency blocks commit
+PASS: 19 packaged CLI integration checks (synthetic offline fixtures)

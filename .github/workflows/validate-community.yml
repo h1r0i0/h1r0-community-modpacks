@@ -1,0 +1,52 @@
+name: Validate H1R0 Community candidate
+on:
+  push:
+    branches: ['rc8-validation']
+    paths:
+      - '.github/workflows/validate-community.yml'
+  workflow_dispatch:
+concurrency:
+  group: h1r0-community-diagnostics-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Regression tests and exact JAR metadata verification
+        timeout-minutes: 22
+        run: |
+          set -o pipefail
+          mkdir -p diagnostics
+          export H1R0_CI_CACHE="$RUNNER_TEMP/h1r0-cache"
+          bash scripts/build-profile.sh 2>&1 | tee diagnostics/resolver.log
+      - name: Real Fabric server preflight (no EULA acceptance)
+        timeout-minutes: 7
+        run: |
+          set -o pipefail
+          python3 scripts/check-server-loader.py community/1.21.11/H1R0-Community-Full.mrpack "$RUNNER_TEMP/h1r0-cache" 2>&1 | tee diagnostics/server-preflight.log
+      - name: Save diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: community-diagnostics
+          path: diagnostics/*.log
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Save candidate profile and hashes
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: community-profile-candidate
+          path: community/1.21.11/
+          if-no-files-found: error
+          retention-days: 7

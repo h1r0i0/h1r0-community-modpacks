@@ -11,10 +11,12 @@ java -cp "$work/classes:$work/tests" ResolverTests
 python3 tests/resolver_integration.py
 if [[ ${1:-} == --test-only ]]; then exit 0; fi
 unset H1R0_GITHUB_MIRROR H1R0_GAME_ROOTS
-java -Xmx2g -jar resolver/h1r0-resolver.jar build "$work/output" "$work/cache"
+cache=${H1R0_CI_CACHE:-"$work/cache"}
+mkdir -p "$cache"
+java -Xmx2g -jar resolver/h1r0-resolver.jar build "$work/output" "$cache"
 profile="$work/output/H1R0-Community-Full.mrpack"
-java -Xmx2g -jar resolver/h1r0-resolver.jar validate-pack "$profile" "$work/cache"
-java -Xmx2g -jar resolver/h1r0-resolver.jar export-mirror "$profile" "$work/cache" "$work/export"
+java -Xmx2g -jar resolver/h1r0-resolver.jar validate-pack "$profile" "$cache"
+java -Xmx2g -jar resolver/h1r0-resolver.jar export-mirror "$profile" "$cache" "$work/export"
 # Publish only the profile, upstream URLs/checksums and public metadata.
 # JARs remain in the temporary directory until deleted; redistribution needs license review.
 mkdir -p community

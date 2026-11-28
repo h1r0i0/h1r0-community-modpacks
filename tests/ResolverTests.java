@@ -66,6 +66,16 @@ public class ResolverTests {
   rejects(()->f9.solve(root("a",3)),"requires unknownlib","internal missing dependency is never ignored");
   rejects(()->PackResolver.validate(List.of(shared("alpha","1",Map.of()),shared("alpha","2",Map.of())),2,"0.18.4"),"Duplicate top-level","duplicate top-level ID rejected");
   rejects(()->PackResolver.validate(List.of(mod("alpha","1",3,true,Map.of(),Map.of("beta","*")),shared("beta","1",Map.of())),2,"0.18.4"),"breaks beta","hard breaks metadata rejected");
+  // 18 independent duplicate nested groups would exceed the old 20k budget
+  // before discovering a missing mandatory provider. It must fail immediately.
+  List<PackResolver.Mod> many=new ArrayList<>();many.add(shared("missing_top","1",Map.of("missing_lib","*")));
+  for(int j=0;j<18;j++){many.add(mod("nested_"+j,"1",3,false,Map.of(),Map.of()));many.add(mod("nested_"+j,"2",3,false,Map.of(),Map.of()));}
+  rejects(()->PackResolver.validate(many,2,"0.18.4"),"requires missing_lib","early missing provider diagnostic avoids nested search explosion");
+  List<PackResolver.Mod> singleton=new ArrayList<>();singleton.add(shared("singleton_top","1",Map.of("singleton_0","*")));
+  for(int j=0;j<250;j++)singleton.add(mod("singleton_"+j,"1",3,false,Map.of(),Map.of()));
+  PackResolver.validate(singleton,2,"0.18.4");check(true,"singleton nested libraries validated without recursive branches");
+  var early=new Fixture().add("a",3,candidate("a","a1","1","release"),shared("a","1",Map.of("b",">=2"))).add("b",3,candidate("b","b1","1","release"),shared("b","1",Map.of()));
+  rejects(()->early.solve(root("a",3),root("b",3)),"requires b","early top-level version contradiction is rejected");
   var provider=new PackResolver.Mod("lib","2",3,true,"lib",List.of("alias"),Map.of(),Map.of(),Map.of());
   PackResolver.validate(List.of(provider,shared("alpha","1",Map.of("alias",">=2"))),2,"0.18.4");check(true,"provided mod aliases satisfy dependency");
   byte[] nested=jar(metadata("nested_lib","2.1","*"),Map.of());
